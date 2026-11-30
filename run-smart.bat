@@ -21,8 +21,8 @@ echo [INFO] Starting winws2 with universal multi-ISP Lua strategies (including G
  --hostlist-auto-debug=logs/hostlist-auto.log ^
  --wf-tcp-out=80,443,2053,2083,2087,2096,8443 ^
  --wf-tcp-in=80,443,2053,2083,2087,2096,8443 ^
- --wf-udp-out=443,19294-19344,50000-65535 ^
- --wf-udp-in=443,19294-19344,50000-65535 ^
+ --wf-udp-out=443,500,1701,2408,4500,19294-19344,50000-65535 ^
+ --wf-udp-in=443,500,1701,2408,4500,19294-19344,50000-65535 ^
  --lua-init=@lua/zapret-lib.lua ^
  --lua-init=@lua/zapret-antidpi.lua ^
  --lua-init=@lua/zapret-auto.lua ^
@@ -46,6 +46,8 @@ echo [INFO] Starting winws2 with universal multi-ISP Lua strategies (including G
    --lua-desync=fake:blob=fake_discord_udp:ip_autottl=-2,3-20:ip_ttl=7:repeats=6:strategy=2 ^
    --lua-desync=send:ipfrag=ipfrag2:ipfrag_pos_udp=8:ipfrag_disorder:strategy=3 ^
    --lua-desync=drop:strategy=3 --new ^
+ --filter-udp=500,1701,2408,4500 ^
+   --out-range=-n8 --lua-desync=send:ipfrag=ipfrag2:ipfrag_pos_udp=8:ipfrag_disorder --new ^
  --filter-tcp=443 --hostlist=lists/domains-google.txt ^
    --out-range=-s34228 --in-range=-s5556 --lua-desync=circular:fails=2:retrans=2:reset:nld=2:time=60 ^
    --in-range=x ^

@@ -67,11 +67,16 @@ mysite.com
    ```cmd
    check.bat
    ```
-7. Сбор всех логов в единую папку `logs\latest\` и экспорт zip-архива на Рабочий стол (или на выбранный диск):
+7. Бесплатный Cloudflare WARP шлюз (для сервисов с жестким Geo-IP: Spotify, Aion Gameforge, ChatGPT):
+   ```cmd
+   warp.bat
+   ```
+   *(Автоматически генерирует бесплатный WireGuard-аккаунт, сканирует чистый Anycast-эндпоинт и сохраняет `_cache\warp.conf`. Сам трафик туннеля на портах 500, 1701, 2408, 4500 защищён от блокировок РКН через десинхронизатор `winws2` с `ipfrag2:disorder`)*.
+8. Сбор всех логов в единую папку `logs\latest\` и экспорт zip-архива на Рабочий стол (или на выбранный диск):
    - Двойной клик по [`collect-logs.bat`](./collect-logs.bat) — сохранит `win-dpi-bypass-logs-YYYYMMDD-HHMMSS.zip` на **Рабочий стол** (учитывает OneDrive).
    - Сохранить в другую папку / на другой диск: `collect-logs.bat D:\logs` (или создать файл `logs-export.path` с путём, либо задать переменную `DPI_LOGS_DIR`).
    - В архив попадают `diagnose.log`, `network-and-service.txt`, `hostlist-auto.log`, `winws2.log`, `update.log`, `lists\domains-auto.txt` и хвост RTC-логов Discord (если он установлен).
-8. Автообновление до свежего релиза с GitHub (сохраняет `lists\domains-auto.txt`, `logs-export.path` и перезапускает службу, если она работала): запустите [`update.bat`](./update.bat) от имени администратора.
+9. Автообновление до свежего релиза с GitHub (сохраняет `lists\domains-auto.txt`, `logs-export.path` и перезапускает службу, если она работала): запустите [`update.bat`](./update.bat) от имени администратора.
 
 ## Keenetic (OPKG / Entware)
 
@@ -98,6 +103,7 @@ mysite.com
 
 * [`menu.bat`](./menu.bat) — интерактивная панель управления со статусом службы, процесса и авто-повышением прав
 * [`check.bat`](./check.bat) / [`scripts/test-strategies.ps1`](./scripts/test-strategies.ps1) — быстрый тест доступности сервисов (YouTube, Discord RTC, Spotify, Steam, PUBG, Vivox)
+* [`warp.bat`](./warp.bat) / [`scripts/warp.ps1`](./scripts/warp.ps1) — генератор бесплатного Cloudflare WARP туннеля и сканер быстрых Anycast-эндпоинтов
 * [`run-smart.bat`](./run-smart.bat) / [`run-debug.bat`](./run-debug.bat) — запуск на Windows (обычный и с отладкой в `logs\`)
 * [`collect-logs.bat`](./collect-logs.bat) / [`scripts/collect-logs.ps1`](./scripts/collect-logs.ps1) — сбор всех логов в `logs\latest\` и экспорт zip-архива на Рабочий стол или указанный диск
 * [`service-install.bat`](./service-install.bat) / [`service-remove.bat`](./service-remove.bat) — служба автозапуска Windows

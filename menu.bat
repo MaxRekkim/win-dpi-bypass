@@ -61,10 +61,11 @@ echo   [5] Проверить доступность сайтов (YouTube, Disc
 echo   [6] Собрать архив логов на Рабочий стол (Диагностика)
 echo   [7] Проверить и установить обновление (с GitHub)
 echo   [8] Открыть папку со списками сайтов (lists\)
+echo   [9] Бесплатный Cloudflare WARP (Шлюз для Spotify / Aion)
 echo.
 echo   [0] Выход
 echo ==============================================================================
-set /p "CHOICE=Выберите действие [0-8]: "
+set /p "CHOICE=Выберите действие [0-9]: "
 
 if "%CHOICE%"=="1" (
     cls
@@ -122,6 +123,14 @@ if "%CHOICE%"=="7" (
 )
 if "%CHOICE%"=="8" (
     explorer "lists"
+    goto MENU_LOOP
+)
+if "%CHOICE%"=="9" (
+    cls
+    call "warp.bat" --nopause
+    echo.
+    echo [OK] Нажмите любую клавишу для возврата в меню...
+    pause >nul
     goto MENU_LOOP
 )
 if "%CHOICE%"=="0" (
