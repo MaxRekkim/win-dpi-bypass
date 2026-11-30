@@ -73,7 +73,7 @@ add_firewall() {
     iptables -t mangle -N DPI_BYPASS 2>/dev/null || true
     iptables -t mangle -F DPI_BYPASS 2>/dev/null || true
     iptables -t mangle -A DPI_BYPASS -p tcp -m multiport --dports 80,443,2053,2083,2087,2096,8443 -m connbytes --connbytes 1:12 --connbytes-mode packets --connbytes-dir original -j NFQUEUE --queue-num \$QNUM --queue-bypass
-    iptables -t mangle -A DPI_BYPASS -p udp -m multiport --dports 443,19294:19344,50000:50100 -m connbytes --connbytes 1:8 --connbytes-mode packets --connbytes-dir original -j NFQUEUE --queue-num \$QNUM --queue-bypass
+    iptables -t mangle -A DPI_BYPASS -p udp -m multiport --dports 443,19294:19344,50000:65535 -m connbytes --connbytes 1:8 --connbytes-mode packets --connbytes-dir original -j NFQUEUE --queue-num \$QNUM --queue-bypass
 
     iptables -t mangle -N DPI_BYPASS_IN 2>/dev/null || true
     iptables -t mangle -F DPI_BYPASS_IN 2>/dev/null || true
@@ -107,13 +107,13 @@ start() {
       --blob=fake_tls_sber:@\$FAKE/tls_clienthello_sberbank_ru.bin \\
       --blob=fake_quic_google:@\$FAKE/quic_initial_www_google_com.bin \\
       --blob=fake_discord_udp:@\$FAKE/discord-ip-discovery-with-port.bin \\
-      --filter-udp=443 --hostlist=\$LISTS/domains-google.txt --hostlist=\$LISTS/domains-bypass.txt --hostlist-exclude=\$LISTS/domains-exclude.txt \\
+      --filter-udp=443 --hostlist=\$LISTS/domains-google.txt --hostlist=\$LISTS/domains-bypass.txt --hostlist=\$LISTS/domains-games.txt --hostlist-exclude=\$LISTS/domains-exclude.txt \\
         --out-range=-n8 --in-range=-n4 --lua-desync=circular:fails=2:udp_out=4:udp_in=1 \\
         --in-range=x --payload=quic_initial \\
         --lua-desync=fake:blob=fake_quic_google:ip_autottl=-2,3-20:ip_ttl=5:repeats=6:strategy=1 \\
         --lua-desync=send:ipfrag=ipfrag2:ipfrag_pos_udp=8:ipfrag_disorder:strategy=2 \\
         --lua-desync=drop:strategy=2 --new \\
-      --filter-udp=50000-50100 --filter-l7=discord,stun \\
+      --filter-udp=50000-65535 --filter-l7=discord,stun \\
         --out-range=-n8 --lua-desync=fake:blob=fake_discord_udp:ip_autottl=-2,3-20:ip_ttl=6:repeats=6 --new \\
       --filter-udp=19294-19344 \\
         --out-range=-n12 --in-range=-n4 --lua-desync=circular:fails=2:udp_out=4:udp_in=1 \\
@@ -134,7 +134,7 @@ start() {
         --lua-desync=multisplit:pos=1,midsld:strategy=3 \\
         --lua-desync=fakeddisorder:pos=2:seqovl=1:badsum:tcp_md5:strategy=4 \\
         --lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:strategy=5 --new \\
-      --filter-tcp=80,443,2053,2083,2087,2096,8443 --hostlist=\$LISTS/domains-bypass.txt --hostlist-auto=\$LISTS/domains-auto.txt --hostlist-auto-fail-threshold=2 --hostlist-auto-retrans-threshold=2 --hostlist-exclude=\$LISTS/domains-exclude.txt \\
+      --filter-tcp=80,443,2053,2083,2087,2096,8443 --hostlist=\$LISTS/domains-bypass.txt --hostlist=\$LISTS/domains-games.txt --hostlist-auto=\$LISTS/domains-auto.txt --hostlist-auto-fail-threshold=2 --hostlist-auto-retrans-threshold=2 --hostlist-exclude=\$LISTS/domains-exclude.txt \\
         --out-range=-s34228 --in-range=-s5556 --lua-desync=circular:fails=2:retrans=2:reset:nld=2:time=60 \\
         --in-range=x \\
         --payload=tls_client_hello \\

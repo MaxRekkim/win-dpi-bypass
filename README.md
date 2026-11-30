@@ -26,14 +26,23 @@
 
 ## Что поддерживается «из коробки»
 
-В базовый список (`lists/domains-bypass.txt` и `lists/domains-google.txt`) уже включены популярные заблокированные и замедляемые сервисы:
+В базовые списки (`lists/domains-bypass.txt`, `lists/domains-google.txt`, `lists/domains-games.txt`) уже включены популярные заблокированные и замедляемые сервисы:
 * **YouTube & Google:** видеопотоки, превью `ytimg`, `googlevideo`, Studio, CDN.
-* **Discord:** клиент, веб, вложения `cdn.discordapp.com`, WebSockets `gateway.discord.gg` и голос RTC (UDP-профиль).
+* **Discord:** клиент, веб, вложения `cdn.discordapp.com`, WebSockets `gateway.discord.gg` и голос RTC (UDP-профиль расширен до портов `50000-65535` для стабильного соединения на европейских серверах и жестких провайдерах вроде Невалинк и ПАКТ).
+* **Игры и внутриигровой голос (VoIP) (`lists/domains-games.txt`):**
+  * **Голосовые движки:** Vivox (`vivox.com`, `pubg.vivox.com`, `r6s.vivox.com`, `tarkov.vivox.com` и кластеры `vx*.vivox.com`), Photon Engine (`photonengine.com`, `photonengine.io`, `exitgames.com`).
+  * **PUBG (Krafton):** авторизация, лобби, API сервисов (`pubg.com`, `playbattlegrounds.com`, `accounts.krafton.com`, `api.pubg.com`).
+  * **Aion & MMORPG:** официальные и популярные серверы (`aiononline.com`, `aionfreetoplay.com`, `gameforge.com`, `ncsoft.com`, `plaync.com`, `lineage2.com`, `euroaion.com`, `aionempire.com`, `4game.com`).
+  * **Античиты и лаунчеры:** BattlEye (`battleye.com`), EasyAntiCheat (`easyanticheat.net`), Epic Games, Riot Games, Faceit, EA/Origin.
 * **Spotify:** настольный клиент, Web Player `open.spotify.com`, потоки треков `audio4-ak-spotify-com.akamaized.net`, `spclient.wg.spotify.com`, обложки `scdn.co`.
 * **Соцсети и медиа:** Twitter/X (`x.com`, `t.co`, `twimg`), Instagram (`cdninstagram`), Reddit, SoundCloud, Pinterest, Medium, Patreon.
 * **Стриминг и сообщества:** Twitch (потоки `ttvnw.net`, чат, превью), Steam Community (`steamcommunity.com`), Rutracker, NNMClub, Rutor, Kinozal.
 * **Разработка и IT:** Docker Hub (`docker.io`), загрузка драйверов вендоров (`intel.com`, `dell.com`, `amd.com`), Archive.org, Pastebin, Mega, ProtonMail.
 * **AI-сервисы (по DPI):** OpenAI / ChatGPT (`oaistatic`, `oaiusercontent`), Claude (`anthropic.com`), Perplexity.
+
+> [!TIP]
+> ### Безопасность для игр и нулевой пинг (Game-Safe Isolation)
+> Трафик игровых матчей (UDP 7000–8999 у PUBG, UDP 27015 у Source/CS2, TCP 7777 у Aion) **напрямую исключён из фильтра WinDivert и iptables**. Перехватываются и модифицируются только веб/API-порты (TCP 80/443/CDN) и специализированные сигнатуры STUN/Discord (L7). Игровые UDP-пакеты не проходят проверку и не десинхронизируются, что исключает сетевые лаги ("Network Lag Detected") и подозрения со стороны античитов (BattlEye, Vanguard, EasyAntiCheat).
 
 > [!NOTE]
 > ### DPI (ТСПУ) vs Гео-блокировка (Geo-IP)
@@ -93,7 +102,7 @@ mysite.com
 * [`scripts/diagnose.ps1`](./scripts/diagnose.ps1) / [`scripts/test-strategies.ps1`](./scripts/test-strategies.ps1) — диагностика конфликтов, IPv6 и проверка скорости (лог в `logs\diagnose.log`)
 * [`keenetic/install.sh`](./keenetic/install.sh) / [`keenetic/collect-logs.sh`](./keenetic/collect-logs.sh) / [`keenetic/update.sh`](./keenetic/update.sh) / [`keenetic/uninstall.sh`](./keenetic/uninstall.sh) — установка, сбор логов, обновление и удаление на Keenetic
 * [`lua/custom-dpi.lua`](./lua/custom-dpi.lua) — свои Lua-функции (`custom_fool_randseq`, IPv4/IPv6-условия, логгер)
-* [`lists/domains-google.txt`](./lists/domains-google.txt) / [`lists/domains-bypass.txt`](./lists/domains-bypass.txt) / [`lists/domains-exclude.txt`](./lists/domains-exclude.txt) — списки доменов и исключений (`domains-auto.txt` пополняется сам)
+* [`lists/domains-google.txt`](./lists/domains-google.txt) / [`lists/domains-bypass.txt`](./lists/domains-bypass.txt) / [`lists/domains-games.txt`](./lists/domains-games.txt) / [`lists/domains-exclude.txt`](./lists/domains-exclude.txt) — списки доменов и исключений (`domains-auto.txt` пополняется сам)
 
 ## Частые проблемы и решения
 
