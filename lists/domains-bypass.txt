@@ -35,6 +35,7 @@ docker.com
 docker.io
 fandom.com
 flibusta.is
+fragment.com
 gateway.discord.gg
 goodreads.com
 heads-ak-spotify-com.akamaized.net
@@ -86,6 +87,10 @@ status.discord.com
 steamcommunity.com
 steamstatic.com
 t.co
+t.me
+tdesktop.com
+telegram.org
+telesco.pe
 ttvnw.net
 twimg.com
 twitch.tv
