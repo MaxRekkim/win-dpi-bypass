@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ensure CRLF line endings for Windows batch files
+        run: |
+          sudo apt-get update && sudo apt-get install -y dos2unix
+          find . -type f \( -name "*.bat" -o -name "*.cmd" -o -name "*.ps1" \) -exec unix2dos {} +
+
       - name: Package release archive
         run: |
           mkdir -p dist
