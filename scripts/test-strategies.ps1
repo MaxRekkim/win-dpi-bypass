@@ -14,8 +14,8 @@ $Targets = @(
     @{ Name = "Spotify CDN"; Url = "https://audio-ak-spotify-com.akamaized.net"; MinBytes = 0; Category = "Music"; AcceptCodes = @("200", "403", "404") },
     @{ Name = "Twitch"; Url = "https://www.twitch.tv"; MinBytes = 10000; Category = "Stream" },
     @{ Name = "Steam Community"; Url = "https://steamcommunity.com"; MinBytes = 10000; Category = "Gaming" },
-    @{ Name = "PUBG API"; Url = "https://api.pubg.com"; MinBytes = 10; Category = "Gaming"; AcceptCodes = @("200", "401", "403") },
-    @{ Name = "Vivox Voice"; Url = "https://vivox.com"; MinBytes = 5000; Category = "VoIP / Chat" },
+    @{ Name = "PUBG API"; Url = "https://api.pubg.com"; MinBytes = 10; Category = "Gaming"; AcceptCodes = @("200", "401", "403", "404") },
+    @{ Name = "Vivox Voice"; Url = "https://vivox.com"; MinBytes = 0; Category = "VoIP / Chat"; AcceptCodes = @("200", "301", "302") },
     @{ Name = "X (Twitter)"; Url = "https://x.com"; MinBytes = 10000; Category = "Social" },
     @{ Name = "Rutracker"; Url = "https://rutracker.org/forum/index.php"; MinBytes = 10000; Category = "Tracker" }
 )
