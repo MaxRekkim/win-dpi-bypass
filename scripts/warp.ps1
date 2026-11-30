@@ -10,6 +10,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+try {
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 -bor 12288
+} catch {}
 
 $Root = Split-Path -Parent $PSScriptRoot
 $CacheDir = Join-Path $Root "_cache"
@@ -23,7 +26,8 @@ if (-not $OutConf) {
 # ------------------------------------------------------------------------------
 # 1. Pure .NET Curve25519 Keypair Generator (RFC 7748 Montgomery ladder)
 # ------------------------------------------------------------------------------
-Add-Type -TypeDefinition @"
+if (-not ("X25519Helper" -as [type])) {
+Add-Type -ReferencedAssemblies "System.Numerics" -TypeDefinition @"
 using System;
 using System.Numerics;
 using System.Security.Cryptography;
@@ -105,7 +109,8 @@ public class X25519Helper
         return pub;
     }
 }
-"@ -ErrorAction SilentlyContinue
+"@
+}
 
 # ------------------------------------------------------------------------------
 # 2. Endpoint Scanner: Test Anycast Pools for Lowest Latency
@@ -122,25 +127,37 @@ function Find-BestEndpoint {
 
     $BestIp = "162.159.193.5"
     $MinTime = 9999.0
+    $pinger = New-Object System.Net.NetworkInformation.Ping
 
     foreach ($ip in $Candidates) {
-        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        $tested = $false
         try {
-            $client = New-Object System.Net.Sockets.UdpClient
-            $client.Client.ReceiveTimeout = 600
-            $client.Connect($ip, 2408)
-            $probe = [byte[]]@(0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
-            [void]$client.Send($probe, $probe.Length)
-            $sw.Stop()
-            $ms = $sw.Elapsed.TotalMilliseconds
-            Write-Host ("  [+] {0,-16} :2408 - маршрут доступен ({1:F1} ms)" -f $ip, $ms) -ForegroundColor Green
-            if ($ms -lt $MinTime) {
-                $MinTime = $ms
-                $BestIp = $ip
+            $reply = $pinger.Send($ip, 400)
+            if ($reply.Status -eq 'Success') {
+                $ms = $reply.RoundtripTime
+                Write-Host ("  [+] {0,-16} :2408 - доступен ({1} ms)" -f $ip, $ms) -ForegroundColor Green
+                if ($ms -lt $MinTime) {
+                    $MinTime = $ms
+                    $BestIp = $ip
+                }
+                $tested = $true
             }
-            $client.Close()
-        } catch {
-            Write-Host ("  [-] {0,-16} :2408 - таймаут" -f $ip) -ForegroundColor Gray
+        } catch {}
+
+        if (-not $tested) {
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            try {
+                $client = New-Object System.Net.Sockets.UdpClient
+                $client.Client.ReceiveTimeout = 400
+                $client.Connect($ip, 2408)
+                $probe = [byte[]]@(0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
+                [void]$client.Send($probe, $probe.Length)
+                $sw.Stop()
+                Write-Host ("  [+] {0,-16} :2408 - маршрут активен" -f $ip) -ForegroundColor Green
+                $client.Close()
+            } catch {
+                Write-Host ("  [-] {0,-16} :2408 - таймаут" -f $ip) -ForegroundColor Gray
+            }
         }
     }
 
