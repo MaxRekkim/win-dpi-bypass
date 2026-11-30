@@ -48,8 +48,31 @@ inn.ru
 
 # --- Gaming Platforms, Launchers & Anti-Cheats ---
 epicgames.com
+unrealengine.com
+fortnite.com
 riotgames.com
+leagueoflegends.com
+playvalorant.com
+pvp.net
+riotcdn.net
 faceit.com
 easyanticheat.net
+battleye.com
 origin.com
 ea.com
+electronicarts.com
+battle.net
+blizzard.com
+blz-contentstack.com
+rockstargames.com
+rsg.sc
+roblox.com
+rbxcdn.com
+ubisoft.com
+ubi.com
+uplay.com
+steampowered.com
+steamcommunity.com
+steamstatic.com
+steamcontent.com
+teamspeak.com

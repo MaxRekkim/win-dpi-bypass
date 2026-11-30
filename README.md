@@ -60,17 +60,18 @@ mysite.com
 
 1. Включите Secure DNS (DoH) в браузере или в Windows 11 (например `https://dns.google/dns-query`, не «по умолчанию от провайдера»).
 2. Скачайте готовый архив со страницы [**Releases**](https://github.com/MaxRekkim/win-dpi-bypass/releases/latest) или склонируйте репозиторий в путь без кириллицы (например `C:\win-dpi-bypass`).
-3. Запустите [`run-smart.bat`](./run-smart.bat) **от имени администратора** (или [`run-debug.bat`](./run-debug.bat) для полного лога пакетов в `logs\winws2.log`). Автоматически найденные домены и лог срабатываний пишутся в `logs\hostlist-auto.log`.
-4. Поставить в автозапуск службой: [`service-install.bat`](./service-install.bat) (удалить — [`service-remove.bat`](./service-remove.bat)).
-5. Диагностика и проверка реальной скорости (результат пишется в `logs\diagnose.log`):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\diagnose.ps1
+3. **Универсальная панель управления:** дважды кликните по [`menu.bat`](./menu.bat) — скрипт сам запросит права администратора и покажет интерактивное меню (статус службы, запуск, тест, обновление, сбор логов).
+4. Либо прямой запуск: [`run-smart.bat`](./run-smart.bat) **от имени администратора** (или [`run-debug.bat`](./run-debug.bat) для полного лога пакетов в `logs\winws2.log`). Автоматически найденные домены и лог срабатываний пишутся в `logs\hostlist-auto.log`.
+5. Поставить в автозапуск службой: [`service-install.bat`](./service-install.bat) (удалить — [`service-remove.bat`](./service-remove.bat)).
+6. Экспресс-проверка доступности сервисов (YouTube, Discord, Spotify, Steam, Vivox, PUBG):
+   ```cmd
+   check.bat
    ```
-6. Сбор всех логов в единую папку `logs\latest\` и экспорт zip-архива на Рабочий стол (или на выбранный диск):
+7. Сбор всех логов в единую папку `logs\latest\` и экспорт zip-архива на Рабочий стол (или на выбранный диск):
    - Двойной клик по [`collect-logs.bat`](./collect-logs.bat) — сохранит `win-dpi-bypass-logs-YYYYMMDD-HHMMSS.zip` на **Рабочий стол** (учитывает OneDrive).
    - Сохранить в другую папку / на другой диск: `collect-logs.bat D:\logs` (или создать файл `logs-export.path` с путём, либо задать переменную `DPI_LOGS_DIR`).
    - В архив попадают `diagnose.log`, `network-and-service.txt`, `hostlist-auto.log`, `winws2.log`, `update.log`, `lists\domains-auto.txt` и хвост RTC-логов Discord (если он установлен).
-7. Автообновление до свежего релиза с GitHub (сохраняет `lists\domains-auto.txt`, `logs-export.path` и перезапускает службу, если она работала): запустите [`update.bat`](./update.bat) от имени администратора.
+8. Автообновление до свежего релиза с GitHub (сохраняет `lists\domains-auto.txt`, `logs-export.path` и перезапускает службу, если она работала): запустите [`update.bat`](./update.bat) от имени администратора.
 
 ## Keenetic (OPKG / Entware)
 
@@ -95,11 +96,13 @@ mysite.com
 
 ## Файлы
 
+* [`menu.bat`](./menu.bat) — интерактивная панель управления со статусом службы, процесса и авто-повышением прав
+* [`check.bat`](./check.bat) / [`scripts/test-strategies.ps1`](./scripts/test-strategies.ps1) — быстрый тест доступности сервисов (YouTube, Discord RTC, Spotify, Steam, PUBG, Vivox)
 * [`run-smart.bat`](./run-smart.bat) / [`run-debug.bat`](./run-debug.bat) — запуск на Windows (обычный и с отладкой в `logs\`)
 * [`collect-logs.bat`](./collect-logs.bat) / [`scripts/collect-logs.ps1`](./scripts/collect-logs.ps1) — сбор всех логов в `logs\latest\` и экспорт zip-архива на Рабочий стол или указанный диск
 * [`service-install.bat`](./service-install.bat) / [`service-remove.bat`](./service-remove.bat) — служба автозапуска Windows
 * [`update.bat`](./update.bat) / [`scripts/update.ps1`](./scripts/update.ps1) — обновление с GitHub (`git pull` или скачивание последнего релиза)
-* [`scripts/diagnose.ps1`](./scripts/diagnose.ps1) / [`scripts/test-strategies.ps1`](./scripts/test-strategies.ps1) — диагностика конфликтов, IPv6 и проверка скорости (лог в `logs\diagnose.log`)
+* [`scripts/diagnose.ps1`](./scripts/diagnose.ps1) — диагностика сетевых адаптеров, IPv6, системных прокси и конфликтов
 * [`keenetic/install.sh`](./keenetic/install.sh) / [`keenetic/collect-logs.sh`](./keenetic/collect-logs.sh) / [`keenetic/update.sh`](./keenetic/update.sh) / [`keenetic/uninstall.sh`](./keenetic/uninstall.sh) — установка, сбор логов, обновление и удаление на Keenetic
 * [`lua/custom-dpi.lua`](./lua/custom-dpi.lua) — свои Lua-функции (`custom_fool_randseq`, IPv4/IPv6-условия, логгер)
 * [`lists/domains-google.txt`](./lists/domains-google.txt) / [`lists/domains-bypass.txt`](./lists/domains-bypass.txt) / [`lists/domains-games.txt`](./lists/domains-games.txt) / [`lists/domains-exclude.txt`](./lists/domains-exclude.txt) — списки доменов и исключений (`domains-auto.txt` пополняется сам)
