@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-REPO="MaxRekkim/win-dpi-bypass"
+REPO="NasaRekkim/NR-Zephyr"
 INSTALL_DIR="/opt/dpi-bypass"
 TMP_DIR="/opt/tmp/win-dpi-bypass-update"
 LOCAL_VER="none"

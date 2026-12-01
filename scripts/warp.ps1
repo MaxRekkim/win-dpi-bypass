@@ -1,6 +1,6 @@
 ﻿# ==============================================================================
 # Cloudflare WARP Free Account Generator & Endpoint Scanner (RFC 7748 X25519)
-# Part of MaxRekkim/win-dpi-bypass
+# Part of NasaRekkim/NR-Zephyr
 # ==============================================================================
 param(
     [switch]$ScanOnly,
