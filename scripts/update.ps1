@@ -17,7 +17,7 @@ function Write-UpdateLog {
 
 $VersionFile = Join-Path $Root "VERSION"
 $LocalVersion = if (Test-Path $VersionFile) { (Get-Content $VersionFile -Raw).Trim() } else { "unknown" }
-$Repo = "MaxRekkim/win-dpi-bypass"
+$Repo = "NasaRekkim/NR-Zephyr"
 $ApiUrl = "https://api.github.com/repos/$Repo/releases/latest"
 
 $Token = $env:GITHUB_TOKEN
