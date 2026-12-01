@@ -44,7 +44,7 @@ if exist "lists\domains-auto.txt" (
 )
 
 echo ==============================================================================
-echo    MaxRekkim/win-dpi-bypass [%APP_VER%] - Панель управления
+echo    NR Zephyr (NRZ) [%APP_VER%] - Панель управления (by MaxRekkim)
 echo ==============================================================================
 echo   Служба Windows:  !SVC_STATUS!
 echo   Процесс ядра:    !PROC_STATUS!

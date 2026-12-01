@@ -3,7 +3,7 @@ chcp 65001 > nul
 cd /d "%~dp0"
 
 echo ==============================================================================
-echo    MaxRekkim/win-dpi-bypass - Cloudflare WARP Gateway (Free / Zero-Cost)
+echo    NR Zephyr (NRZ) - Cloudflare WARP Gateway (Free / Zero-Cost)
 echo ==============================================================================
 echo.
 

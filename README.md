@@ -1,8 +1,8 @@
 <div align="center">
 
-# <a href="https://github.com/MaxRekkim/win-dpi-bypass">MaxRekkim/win-dpi-bypass</a>
+# <a href="https://github.com/MaxRekkim/win-dpi-bypass">NR Zephyr (NRZ)</a>
 
-Автономный обход DPI для **Windows** (`winws2`) и роутеров **Keenetic** (`nfqws2` под OPKG/Entware) на базе Lua-стратегий.
+Автономный обход DPI и Geo-IP для **Windows** (`winws2`) и роутеров **Keenetic** (`nfqws2` под OPKG/Entware) на базе Lua-стратегий.
 
 </div>
 
