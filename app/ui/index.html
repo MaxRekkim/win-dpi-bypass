@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NR Zephyr (NRZ)</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --border: #1e2636;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top center, #131c2e 0%, var(--bg) 70%);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+    .brand span { color: var(--accent); }
+    .version { font-size: 12px; color: var(--muted); background: var(--card); padding: 4px 10px; border-radius: 12px; border: 1px solid var(--border); }
+
+    .center-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin: 10px 0;
+    }
+    .power-btn {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      background: linear-gradient(145deg, #161d2b, #0f141e);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: all 0.25s ease;
+    }
+    .power-btn:hover { transform: scale(1.03); border-color: var(--accent); }
+    .power-btn.active {
+      border-color: var(--green);
+      box-shadow: 0 0 36px rgba(16, 185, 129, 0.28), inset 0 0 20px rgba(16, 185, 129, 0.1);
+    }
+    .power-btn.busy { opacity: 0.7; cursor: wait; }
+    .power-icon { font-size: 36px; line-height: 1; }
+    .status-text { font-size: 14px; color: var(--muted); }
+    .status-text.on { color: var(--green); font-weight: 500; }
+
+    .cards { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-info { display: flex; flex-direction: column; gap: 2px; }
+    .card-title { font-size: 13px; font-weight: 600; }
+    .card-sub { font-size: 11px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+    .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .switch { position: relative; width: 40px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #252f42; border-radius: 22px; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 16px; width: 16px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    input:checked + .slider { background: var(--accent); }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none; border: none; color: var(--accent); cursor: pointer; font-size: 12px;
+    }
+    .link-btn:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">NR <span>Zephyr</span></div>
+    <div class="version">NRZ v1.1</div>
+  </header>
+
+  <div class="center-wrap">
+    <button id="powerBtn" class="power-btn" onclick="toggleBypass()">
+      <div class="power-icon">⏻</div>
+      <div id="powerLabel">ПОДКЛЮЧИТЬ</div>
+    </button>
+    <div id="statusText" class="status-text">Защита отключена</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-info">
+        <div class="card-title">DPI-обход (winws2)</div>
+        <div class="card-sub">YouTube, Discord, Steam, PUBG</div>
+      </div>
+      <div id="dpiDot" class="dot"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <div class="card-title">Шлюз (127.0.0.1:9050)</div>
+        <div class="card-sub">Tor + Snowflake для Telegram / Geo-IP</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="gwToggle" onchange="toggleGateway()" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <footer>
+    <span>Можно закрыть окно — служба останется в фоне</span>
+    <button class="link-btn" onclick="refreshStatus()">Обновить</button>
+  </footer>
+
+  <script>
+    const invoke = window.__TAURI__?.core?.invoke || window.__TAURI__?.invoke;
+
+    async function refreshStatus() {
+      if (!invoke) return;
+      try {
+        const st = await invoke('get_status');
+        const btn = document.getElementById('powerBtn');
+        const lbl = document.getElementById('powerLabel');
+        const txt = document.getElementById('statusText');
+        const dot = document.getElementById('dpiDot');
+        const gw = document.getElementById('gwToggle');
+
+        if (st.dpi_running) {
+          btn.classList.add('active');
+          lbl.textContent = 'ОТКЛЮЧИТЬ';
+          txt.textContent = 'Защита активна (фоновая служба)';
+          txt.classList.add('on');
+          dot.classList.add('on');
+        } else {
+          btn.classList.remove('active');
+          lbl.textContent = 'ПОДКЛЮЧИТЬ';
+          txt.textContent = 'Защита отключена';
+          txt.classList.remove('on');
+          dot.classList.remove('on');
+        }
+        gw.checked = st.gateway_running;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function toggleBypass() {
+      if (!invoke) return;
+      const btn = document.getElementById('powerBtn');
+      btn.classList.add('busy');
+      try {
+        await invoke('toggle_dpi');
+        await refreshStatus();
+      } finally {
+        btn.classList.remove('busy');
+      }
+    }
+
+    async function toggleGateway() {
+      if (!invoke) return;
+      const checked = document.getElementById('gwToggle').checked;
+      await invoke('set_gateway', { enable: checked });
+      await refreshStatus();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshStatus();
+      setInterval(refreshStatus, 4000);
+    });
+  </script>
+</body>
+</html>
