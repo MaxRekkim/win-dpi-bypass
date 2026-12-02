@@ -69,6 +69,10 @@ fn toggle_dpi() -> Result<bool, String> {
             .args(["stop", "win-dpi-bypass"])
             .creation_flags(CREATE_NO_WINDOW)
             .output();
+        let _ = Command::new("taskkill.exe")
+            .args(["/F", "/IM", "winws2.exe"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
         Ok(false)
     } else {
         let start_res = Command::new("sc.exe")
