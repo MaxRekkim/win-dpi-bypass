@@ -1,9 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::Serialize;
+use std::fs;
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
+use std::time::{Duration, Instant};
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
@@ -13,9 +15,18 @@ struct Status {
     gateway_running: bool,
 }
 
+#[derive(Serialize)]
+struct CheckItem {
+    name: String,
+    ok: bool,
+    ms: u128,
+}
+
 fn app_root() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
-    exe.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| PathBuf::from("."))
+    exe.parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."))
 }
 
 fn is_service_running() -> bool {
@@ -69,7 +80,6 @@ fn toggle_dpi() -> Result<bool, String> {
                 return Ok(true);
             }
         }
-        // If service not installed yet, run service-install.bat
         let install_bat = root.join("service-install.bat");
         if install_bat.exists() {
             let _ = Command::new("cmd.exe")
@@ -85,27 +95,97 @@ fn toggle_dpi() -> Result<bool, String> {
 #[tauri::command]
 fn set_gateway(enable: bool) -> Result<bool, String> {
     let root = app_root();
-    let script = root.join("scripts").join("gateway.ps1");
-    if !script.exists() {
-        return Err("scripts/gateway.ps1 not found".to_string());
-    }
-    let script_str = script.to_string_lossy();
-    let mut args = vec![
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        script_str.as_ref(),
-    ];
     if !enable {
-        args.push("-Stop");
+        let _ = Command::new("taskkill.exe")
+            .args(["/F", "/IM", "tor.exe"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+        return Ok(false);
     }
-    let _ = Command::new("powershell.exe")
-        .args(&args)
-        .current_dir(&root)
-        .creation_flags(CREATE_NO_WINDOW)
-        .output();
+
+    if is_gateway_running() {
+        return Ok(true);
+    }
+
+    let tor_dir = root.join("_cache").join("tor");
+    let tor_exe = tor_dir.join("tor").join("tor.exe");
+    let snowflake_exe = tor_dir
+        .join("tor")
+        .join("pluggable_transports")
+        .join("snowflake-client.exe");
+
+    if tor_exe.exists() && snowflake_exe.exists() {
+        let data_dir = tor_dir.join("data");
+        let _ = fs::create_dir_all(&data_dir);
+        let torrc_path = tor_dir.join("torrc");
+        let torrc = format!(
+            "SocksPort 9050\n\
+             DataDirectory {}\n\
+             AvoidDiskWrites 1\n\
+             ConnectionPadding 0\n\
+             NumEntryGuards 3\n\
+             CircuitBuildTimeout 15\n\
+             LearnCircuitBuildTimeout 0\n\
+             UseBridges 1\n\
+             ClientTransportPlugin snowflake exec {}\n\
+             Bridge snowflake 192.0.2.3:80 2B280B23E1107BB62ABFC40DDCC8824814F80A72 fingerprint=2B280B23E1107BB62ABFC40DDCC8824814F80A72 url=https://1098762253.rsc.cdn77.org/ fronts=www.cdn77.com,www.phpmyadmin.net ice=stun:stun.l.google.com:19302,stun:stun.antisip.com:3478,stun:stun.bluesip.net:3478,stun:stun.dus.net:3478,stun:stun.epygi.com:3478,stun:stun.sonetel.com:3478,stun:stun.uls.co.za:3478,stun:stun.voipgate.com:3478,stun:stun.voys.nl:3478 utls-imitate=hellorandomizedalpn\n",
+            data_dir.to_string_lossy().replace('\\', "\\\\"),
+            snowflake_exe.to_string_lossy().replace('\\', "\\\\")
+        );
+        let _ = fs::write(&torrc_path, torrc);
+        let _ = Command::new(&tor_exe)
+            .args(["-f", torrc_path.to_string_lossy().as_ref()])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+        return Ok(true);
+    }
+
+    // Fallback: first-run download via gateway.ps1 if tor.exe is not yet downloaded
+    let script = root.join("scripts").join("gateway.ps1");
+    if script.exists() {
+        let script_str = script.to_string_lossy();
+        let _ = Command::new("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                script_str.as_ref(),
+            ])
+            .current_dir(&root)
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+    }
     Ok(is_gateway_running())
+}
+
+#[tauri::command]
+fn run_check() -> Vec<CheckItem> {
+    let client = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(4))
+        .build()
+        .unwrap_or_else(|_| reqwest::blocking::Client::new());
+
+    let targets = [
+        ("YouTube", "https://www.youtube.com"),
+        ("Discord", "https://discord.com/api/v10/gateway"),
+        ("Steam", "https://steamcommunity.com"),
+        ("PUBG", "https://api.pubg.com"),
+        ("Vivox", "https://vivox.com"),
+    ];
+
+    targets
+        .iter()
+        .map(|(name, url)| {
+            let start = Instant::now();
+            let ok = client.get(*url).send().is_ok();
+            CheckItem {
+                name: name.to_string(),
+                ok,
+                ms: start.elapsed().as_millis(),
+            }
+        })
+        .collect()
 }
 
 fn ensure_admin() -> bool {
@@ -134,7 +214,12 @@ fn main() {
         return;
     }
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_status, toggle_dpi, set_gateway])
+        .invoke_handler(tauri::generate_handler![
+            get_status,
+            toggle_dpi,
+            set_gateway,
+            run_check
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

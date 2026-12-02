@@ -117,7 +117,7 @@
 <body>
   <header>
     <div class="brand">NR <span>Zephyr</span></div>
-    <div class="version">NRZ v1.1</div>
+    <div class="version">NRZ v1.2</div>
   </header>
 
   <div class="center-wrap">
@@ -149,9 +149,14 @@
     </div>
   </div>
 
+  <div id="checkBar" style="font-size:11px; color:var(--muted); text-align:center; min-height:16px;"></div>
+
   <footer>
     <span>Можно закрыть окно — служба останется в фоне</span>
-    <button class="link-btn" onclick="refreshStatus()">Обновить</button>
+    <div style="display:flex; gap:10px;">
+      <button class="link-btn" onclick="runCheck()">Тест</button>
+      <button class="link-btn" onclick="refreshStatus()">Обновить</button>
+    </div>
   </footer>
 
   <script>
@@ -203,6 +208,20 @@
       const checked = document.getElementById('gwToggle').checked;
       await invoke('set_gateway', { enable: checked });
       await refreshStatus();
+    }
+
+    async function runCheck() {
+      if (!invoke) return;
+      const bar = document.getElementById('checkBar');
+      bar.textContent = 'Проверка сервисов...';
+      try {
+        const res = await invoke('run_check');
+        bar.innerHTML = res.map(i =>
+          `<span style="color:${i.ok ? 'var(--green)' : 'var(--red)'}; margin:0 4px;">${i.name} ${i.ok ? i.ms + 'ms' : 'FAIL'}</span>`
+        ).join('');
+      } catch (e) {
+        bar.textContent = 'Ошибка проверки';
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
