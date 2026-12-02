@@ -108,7 +108,31 @@ fn set_gateway(enable: bool) -> Result<bool, String> {
     Ok(is_gateway_running())
 }
 
+fn ensure_admin() -> bool {
+    let ok = Command::new("net")
+        .args(["session"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false);
+    if ok {
+        return true;
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        let exe_str = exe.to_string_lossy().replace('\'', "''");
+        let ps_cmd = format!("Start-Process -FilePath '{}' -Verb RunAs", exe_str);
+        let _ = Command::new("powershell.exe")
+            .args(["-NoProfile", "-Command", &ps_cmd])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+    }
+    false
+}
+
 fn main() {
+    if !ensure_admin() {
+        return;
+    }
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![get_status, toggle_dpi, set_gateway])
         .run(tauri::generate_context!())
