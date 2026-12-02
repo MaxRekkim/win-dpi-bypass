@@ -6,6 +6,9 @@ use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{Duration, Instant};
+use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{Manager, WindowEvent};
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
@@ -213,11 +216,83 @@ fn ensure_admin() -> bool {
     false
 }
 
+fn ensure_start_menu_shortcut() {
+    if let (Ok(appdata), Ok(exe)) = (std::env::var("APPDATA"), std::env::current_exe()) {
+        let lnk = PathBuf::from(&appdata)
+            .join("Microsoft")
+            .join("Windows")
+            .join("Start Menu")
+            .join("Programs")
+            .join("NR Zephyr.lnk");
+        if lnk.exists() {
+            return;
+        }
+        let exe_s = exe.to_string_lossy().replace('\'', "''");
+        let work_s = app_root().to_string_lossy().replace('\'', "''");
+        let lnk_s = lnk.to_string_lossy().replace('\'', "''");
+        let ps = format!(
+            "$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('{}'); $s.TargetPath = '{}'; $s.WorkingDirectory = '{}'; $s.Save()",
+            lnk_s, exe_s, work_s
+        );
+        let _ = Command::new("powershell.exe")
+            .args(["-NoProfile", "-Command", &ps])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+    }
+}
+
 fn main() {
     if !ensure_admin() {
         return;
     }
     tauri::Builder::default()
+        .setup(|app| {
+            ensure_start_menu_shortcut();
+            let show_i = MenuItemBuilder::with_id("show", "Открыть NR Zephyr").build(app)?;
+            let quit_i = MenuItemBuilder::with_id("quit", "Выход").build(app)?;
+            let menu = MenuBuilder::new(app).items(&[&show_i, &quit_i]).build()?;
+
+            let mut tray_builder = TrayIconBuilder::new()
+                .menu(&menu)
+                .tooltip("NR Zephyr (NRZ)")
+                .on_menu_event(|app, event| match event.id().as_ref() {
+                    "show" => {
+                        if let Some(w) = app.get_webview_window("main") {
+                            let _ = w.show();
+                            let _ = w.set_focus();
+                        }
+                    }
+                    "quit" => {
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        if let Some(w) = tray.app_handle().get_webview_window("main") {
+                            let _ = w.show();
+                            let _ = w.set_focus();
+                        }
+                    }
+                });
+
+            if let Some(icon) = app.default_window_icon().cloned() {
+                tray_builder = tray_builder.icon(icon);
+            }
+            let _ = tray_builder.build(app)?;
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                let _ = window.hide();
+                api.prevent_close();
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             get_status,
             toggle_dpi,
