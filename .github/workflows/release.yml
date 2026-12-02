@@ -9,10 +9,41 @@ permissions:
   contents: write
 
 jobs:
+  build-app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+
+      - name: Build NR-Zephyr.exe
+        working-directory: app/src-tauri
+        run: cargo build --release
+
+      - name: Upload built binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: nr-zephyr-win
+          path: |
+            app/src-tauri/target/release/nr-zephyr.exe
+            app/src-tauri/target/release/WebView2Loader.dll
+
   build-release:
+    needs: build-app
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Download built app
+        uses: actions/download-artifact@v4
+        with:
+          name: nr-zephyr-win
+          path: .
+
+      - name: Rename executable
+        run: mv nr-zephyr.exe NR-Zephyr.exe
 
       - name: Ensure CRLF line endings for Windows batch files
         run: |
@@ -22,11 +53,11 @@ jobs:
       - name: Package release archive
         run: |
           mkdir -p dist
-          zip -r "dist/win-dpi-bypass-${{ github.ref_name }}.zip" . \
-            -x ".git/*" ".github/*" "_cache/*" "logs/*" "lists/domains-auto.txt" "logs-export.path" "*.log"
+          zip -r "dist/NR-Zephyr-${{ github.ref_name }}.zip" . \
+            -x ".git/*" ".github/*" "_cache/*" "logs/*" "lists/domains-auto.txt" "logs-export.path" "*.log" "app/*"
 
       - name: Upload GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/win-dpi-bypass-${{ github.ref_name }}.zip
+          files: dist/NR-Zephyr-${{ github.ref_name }}.zip
           generate_release_notes: true
