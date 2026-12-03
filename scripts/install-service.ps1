@@ -1,5 +1,6 @@
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
+New-Item -ItemType Directory -Force -Path (Join-Path $Root "logs") | Out-Null
 $Conf = Join-Path $Root "winws2.conf"
 $Exe = Join-Path $Root "bin\win\winws2.exe"
 
