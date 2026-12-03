@@ -3,7 +3,7 @@ chcp 65001 > nul
 cd /d "%~dp0"
 
 echo ==============================================================================
-echo    NR Zephyr (NRZ) - Cloudflare WARP Gateway (Free / Zero-Cost)
+echo    NR-BREAK - Cloudflare WARP Gateway (Free / Zero-Cost)
 echo ==============================================================================
 echo.
 

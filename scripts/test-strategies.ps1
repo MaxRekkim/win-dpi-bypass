@@ -33,7 +33,7 @@ function Write-CheckLine {
 }
 
 Write-CheckLine "=========================================================="
-Write-CheckLine "          NR Zephyr (NRZ) Connectivity & DPI Check        "
+Write-CheckLine "          NR-BREAK Connectivity & DPI Check        "
 Write-CheckLine "=========================================================="
 Write-CheckLine ""
 

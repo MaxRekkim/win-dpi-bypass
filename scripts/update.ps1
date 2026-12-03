@@ -17,7 +17,7 @@ function Write-UpdateLog {
 
 $VersionFile = Join-Path $Root "VERSION"
 $LocalVersion = if (Test-Path $VersionFile) { (Get-Content $VersionFile -Raw).Trim() } else { "unknown" }
-$Repo = "NasaRekkim/NR-Zephyr"
+$Repo = "NasaRekkim/NR-BREAK"
 $ApiUrl = "https://api.github.com/repos/$Repo/releases/latest"
 
 $Token = $env:GITHUB_TOKEN

@@ -10,12 +10,16 @@ if not exist "bin\win\winws2.exe" (
 
 net session >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] Run this script as Administrator!
-    pause
-    exit /b 1
+    echo [INFO] Запрос прав администратора...
+    powershell -NoProfile -Command "Start-Process cmd -ArgumentList '/c `\"%~f0`\" %*' -Verb RunAs"
+    exit /b
 )
 
 if not exist "logs" mkdir logs
+sc stop "win-dpi-bypass" >nul 2>&1
+taskkill /F /IM winws2.exe >nul 2>&1
+sc stop "WinDivert" >nul 2>&1
+timeout /t 1 /nobreak >nul
 echo [INFO] Starting winws2 (logs\winws2.log, logs\hostlist-auto.log)...
 "bin\win\winws2.exe" ^
  --debug=@logs\winws2.log ^

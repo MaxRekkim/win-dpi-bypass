@@ -44,7 +44,7 @@ if exist "lists\domains-auto.txt" (
 )
 
 echo ==============================================================================
-echo    NR Zephyr (NRZ) [%APP_VER%] - Панель управления (by MaxRekkim)
+echo    NR-BREAK [%APP_VER%] - Панель управления (by MaxRekkim)
 echo ==============================================================================
 echo   Служба Windows:  !SVC_STATUS!
 echo   Процесс ядра:    !PROC_STATUS!
@@ -61,7 +61,7 @@ echo   [5] Проверить доступность сайтов (YouTube, Disc
 echo   [6] Собрать архив логов на Рабочий стол (Диагностика)
 echo   [7] Проверить и установить обновление (с GitHub)
 echo   [8] Открыть папку со списками сайтов (lists\)
-echo   [9] Бесплатный Cloudflare WARP (Шлюз для Spotify / Aion)
+echo   [9] Бесплатный шлюз (Tor + Snowflake SOCKS5 127.0.0.1:9050)
 echo.
 echo   [0] Выход
 echo ==============================================================================
@@ -127,7 +127,7 @@ if "%CHOICE%"=="8" (
 )
 if "%CHOICE%"=="9" (
     cls
-    call "warp.bat" --nopause
+    call "gateway.bat" --nopause
     echo.
     echo [OK] Нажмите любую клавишу для возврата в меню...
     pause >nul

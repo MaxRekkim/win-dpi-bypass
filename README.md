@@ -1,8 +1,8 @@
 <div align="center">
 
-# NR Zephyr (NRZ)
+# NR-BREAK
 
-Локальный обход DPI для **Windows** (`winws2`) и роутеров **Keenetic** (`nfqws2` / Entware).
+**B**ypass **R**outing & **E**vasion **A**nti-DPI **K**ernel — локальный обход DPI для **Windows** (`winws2`) и роутеров **Keenetic** (`nfqws2` / Entware).
 
 </div>
 
@@ -12,21 +12,21 @@
 
 * **TCP / QUIC / UDP:** `winws2` под управлением Lua-оркестратора `circular` подбирает рабочую стратегию десинхронизации для каждого домена на лету (`tls_client_hello_clone`, `fakeddisorder`, `multisplit`, `hostfakesplit`, `ipfrag2`). Если стратегия не проходит — домен переключается на следующую без перезапуска службы.
 * **Автодополнение:** неизвестные заблокированные домены автоматически дописываются в `lists/domains-auto.txt`.
-* **Игры без лагов:** игровой UDP/TCP-трафик матчей (PUBG `7000–8999`, Source/CS2 `27015`, Aion `7777`) исключён из фильтра WinDivert и iptables. Перехватываются только веб/API-порты, лобби и войс (Discord RTC `50000–65535`, Vivox).
-* **DPI vs Geo-IP:** локальный обход снимает фильтрацию провайдера (YouTube, Discord, Twitch, Steam, Twitter, Rutracker и др.). Если сам сайт блокирует вход по российскому IP (Spotify, ChatGPT, Aion EU), нужен зарубежный шлюз (`warp.bat`).
+* **Игры без лагов:** игровой UDP/TCP-трафик матчей (PUBG `7000–8999`, Source/CS2 `27015`, Aion `7777`) исключён из фильтра WinDivert и iptables. Перехватываются только веб/API-порты, лобби и войс (Discord RTC `50000–65535`, Steam Voice, Vivox).
+* **DPI vs Geo-IP:** локальный обход снимает фильтрацию провайдера (YouTube, Discord, Twitch, Steam, Twitter, Rutracker и др.). Для сервисов с IP-блокировкой или Geo-IP (Telegram, Spotify, ChatGPT, Aion EU) встроен автономный шлюз **Tor + Snowflake** (`127.0.0.1:9050`).
 
 ## Установка и запуск (Windows)
 
 1. Включите **Secure DNS (DoH)** в браузере или в параметрах сети Windows (например, Cloudflare `1.1.1.1` или Google `8.8.8.8`).
-2. Скачайте последний архив из [**Releases**](https://github.com/NasaRekkim/NR-Zephyr/releases/latest) и распакуйте в путь без кириллицы (например, `C:\NR-Zephyr`).
-3. Запустите **`menu.bat`** — скрипт сам запросит права администратора.
+2. Скачайте последний архив из [**Releases**](https://github.com/NasaRekkim/NR-BREAK/releases/latest) и распакуйте в путь без кириллицы (например, `C:\NR-BREAK`).
+3. Запустите **`NR-BREAK.exe`** (приложение само запросит права администратора) — нажмите кнопку **«ПОДКЛЮЧИТЬ»** и можете закрывать окно, служба останется работать в фоне.
 
-### Основные скрипты
+### Скрипты (консольный режим)
 * `menu.bat` — интерактивное меню (статус, запуск, служба, тест, обновление, логи)
 * `service-install.bat` / `service-remove.bat` — установка и удаление фоновой службы Windows
 * `run-smart.bat` / `run-debug.bat` — ручной запуск в окне (обычный и с логом в `logs\winws2.log`)
 * `check.bat` — быстрая проверка доступности сервисов
-* `warp.bat` — генератор конфига Cloudflare WARP (`_cache\warp.conf`) с обходом блокировки по UDP 2408
+* `gateway.bat` — автономный шлюз Tor + Snowflake (`SOCKS5 127.0.0.1:9050`) для Telegram и Geo-IP
 * `collect-logs.bat` — сбор диагностики и логов в zip-архив на Рабочий стол
 * `update.bat` — обновление до свежего релиза с GitHub (сохраняет `lists\domains-auto.txt`)
 
@@ -37,13 +37,13 @@
 Требуется OPKG и компонент системы **«Модули ядра Netfilter»** (`NFQUEUE`). Бинарники для `linux-mipsel` и `linux-arm64` уже в папке `bin/`.
 
 ```sh
-chmod +x /opt/tmp/NR-Zephyr/keenetic/install.sh
-/opt/tmp/NR-Zephyr/keenetic/install.sh
+chmod +x /opt/tmp/NR-BREAK/keenetic/install.sh
+/opt/tmp/NR-BREAK/keenetic/install.sh
 ```
 
 * Сбор логов: `/opt/dpi-bypass/collect-logs.sh`
-* Обновление: `/opt/tmp/NR-Zephyr/keenetic/update.sh`
-* Удаление: `/opt/tmp/NR-Zephyr/keenetic/uninstall.sh`
+* Обновление: `/opt/tmp/NR-BREAK/keenetic/update.sh`
+* Удаление: `/opt/tmp/NR-BREAK/keenetic/uninstall.sh`
 
 *(Если обход работает на роутере, на ПК в этой же сети его нужно выключить.)*
 

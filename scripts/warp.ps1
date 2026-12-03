@@ -1,6 +1,6 @@
 ﻿# ==============================================================================
 # Cloudflare WARP Free Account Generator & Endpoint Scanner (RFC 7748 X25519)
-# Part of NasaRekkim/NR-Zephyr
+# Part of NasaRekkim/NR-BREAK
 # ==============================================================================
 param(
     [switch]$ScanOnly,
