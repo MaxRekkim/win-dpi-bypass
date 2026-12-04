@@ -39,6 +39,8 @@ fragment.com
 gateway.discord.gg
 goodreads.com
 heads-ak-spotify-com.akamaized.net
+hf.co
+huggingface.co
 images-ext-1.discordapp.net
 images-ext-2.discordapp.net
 instagram.com
