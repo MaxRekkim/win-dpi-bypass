@@ -211,9 +211,18 @@
 
     async function toggleGateway() {
       if (!invoke) return;
-      const checked = document.getElementById('gwToggle').checked;
-      await invoke('set_gateway', { enable: checked });
-      await refreshStatus();
+      const gw = document.getElementById('gwToggle');
+      const checked = gw.checked;
+      const bar = document.getElementById('checkBar');
+      gw.disabled = true;
+      if (checked) bar.textContent = 'Запуск шлюза (при первом запуске скачивается Tor)...';
+      try {
+        await invoke('set_gateway', { enable: checked });
+        await refreshStatus();
+      } finally {
+        gw.disabled = false;
+        if (bar.textContent.startsWith('Запуск')) bar.textContent = '';
+      }
     }
 
     async function runCheck() {

@@ -181,7 +181,7 @@ fn set_gateway(enable: bool) -> Result<bool, String> {
         return Ok(true);
     }
 
-    // Fallback: first-run download via gateway.ps1 if tor.exe is not yet downloaded
+    // First-run download via gateway.ps1 if tor.exe is not yet downloaded
     let script = root.join("scripts").join("gateway.ps1");
     if script.exists() {
         let script_str = script.to_string_lossy();
@@ -195,7 +195,7 @@ fn set_gateway(enable: bool) -> Result<bool, String> {
             ])
             .current_dir(&root)
             .creation_flags(CREATE_NO_WINDOW)
-            .spawn();
+            .output();
     }
     Ok(is_gateway_running())
 }
